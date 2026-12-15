@@ -1,0 +1,50 @@
+# Render Blueprint PALOMBA.
+# - palomba-web: frontend Next.js static export (docs Render: static site gratis, tetap dihitung kuota bandwidth/build).
+# - palomba-scraper: alternatif scheduler. Scheduler utama tetap GitHub Actions (gratis). Cron job Render TIDAK
+#   punya plan gratis: minimum $1/bulan per cron service. Kalau dipakai, matikan schedule di
+#   .github/workflows/daily-scrape.yml supaya dua scheduler tidak berjalan bersamaan.
+services:
+  - type: web
+    name: palomba-web
+    runtime: static
+    rootDir: web
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
+    envVars:
+      # Dibaca saat build (NEXT_PUBLIC_* ditanam ke bundle). Anon key memang publik; aksesnya dibatasi RLS read-only.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false
+
+  - type: cron
+    name: palomba-scraper
+    runtime: python
+    # Satu service agar biaya minimum tidak berlipat. Tiap 2 hari, mencakup 20:00, 21:30, 23:00 WIB (13:00, 14:30, 16:00 UTC);
+    # slot lain berhenti dalam hitungan detik karena scrape_logs hari ini sudah 'success'.
+    schedule: "0,30 13-16 */2 * *"
+    rootDir: scraper
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    plan: 0.5c-512mb
+    envVars:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: APIFY_API_TOKEN
+        sync: false
+      - key: SERPER_API_KEY
+        sync: false
+      - key: DISCORD_WEBHOOK_URL
+        sync: false
+      - key: CURATED_ACCOUNTS
+        sync: false
+      - key: MAX_POSTS_PER_SOURCE
+        value: "4"
+      - key: REQUEST_DELAY_SECONDS
+        value: "5"

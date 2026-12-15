@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/*
+  Dark mode saja: latar #09090B dengan aksen biru-merah Pacil.
+  Palet: netral gelap + biru (aksi, state terpilih, GRATIS) + merah (deadline mepet <= H-5, aksen).
+  Semua pasangan teks lolos WCAG AA (dihitung; paling tipis putih di atas merah 4.7:1).
+  - line = hairline dekoratif white/10; line-strong = batas kontrol interaktif (>= 3:1, WCAG 1.4.11).
+*/
+:root {
+  --bg: #09090b;
+  --surface: #11131a;
+  --sunken: #1a1d26;
+  --text: #f8fafc;
+  --muted: #a1a1aa;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: #6b6e7b;
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-text: #60a5fa;
+  --on-accent: #ffffff;
+  --tint: rgb(96 165 250 / 0.14);
+  --red: #e11d48;
+  --red-text: #fb7185;
+  --spring: linear(
+    0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%,
+    0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%,
+    1.015 55%, 1.017 63.9%, 1.001 85.9%, 1
+  );
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-tint: var(--tint);
+  --color-red: var(--red);
+  --color-red-text: var(--red-text);
+  --font-sans: var(--font-dm-sans);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Fokus keyboard selalu terlihat, termasuk di atas poster. */
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+}
+
+/* Modal native <dialog> terbuka: kunci scroll halaman di belakangnya tanpa JS. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+dialog::backdrop {
+  background: rgb(9 9 11 / 0.72);
+  backdrop-filter: blur(4px);
+}
+
+/* Diagonal Pacil blue-red sweep transition */
+.arena-slash {
+  background: linear-gradient(
+    90deg,
+    #2563eb 0%,
+    #2563eb 3%,
+    #09090b 3%,
+    #09090b 97%,
+    #e11d48 97%,
+    #e11d48 100%
+  );
+  box-shadow: 0 0 60px rgb(0 0 0 / 0.85);
+}
+
+/* Subtle Pacil blue-red accent hairline for footer */
+.footer-pixel-rule {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(37, 99, 235, 0.55) 30%,
+    rgba(225, 29, 72, 0.55) 70%,
+    transparent 100%
+  );
+}
+
+/* Search page backdrop: subtle pixel dot-grid + atmospheric top glow that fades cleanly before cards */
+.results-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(85% 75% at 50% 0%, #000 0%, rgba(0, 0, 0, 0.55) 48%, transparent 100%);
+}
+
+@keyframes phrase-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes speech-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rotator-phrase {
+  animation: phrase-in 460ms var(--spring) both;
+}
+
+.speech-pop {
+  animation: speech-pop 340ms var(--spring) both;
+}
+
+.view-enter {
+  animation: view-enter 380ms var(--ease-out-expo) both;
+}
+
+dialog[open].modal-pop {
+  animation: modal-pop 280ms var(--ease-out-expo) both;
+}
+
+/* Marquee poster: track berisi 2 salinan identik, digeser -50% agar loop mulus. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  animation: marquee var(--marquee-duration, 60s) linear infinite;
+}
+
+.marquee-row:hover .marquee-track,
+.marquee-row:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Tanpa animasi: semua gerak dimatikan, marquee bisa digeser manual. */
+@media (prefers-reduced-motion: reduce) {
+  .rotator-phrase,
+  .speech-pop,
+  .view-enter,
+  dialog[open].modal-pop {
+    animation: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .marquee-row {
+    overflow-x: auto;
+  }
+  .marquee-half[aria-hidden="true"],
+  .marquee-half [data-copy] {
+    display: none;
+  }
+}
